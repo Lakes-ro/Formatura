@@ -1,7 +1,7 @@
 // sw.js
 // Service Worker do projeto "Formatura — Homenagens".
 // Nome de cache específico para nunca colidir com outros projetos na mesma origem.
-const CACHE_NAME = 'formatura-homenagens-v4';
+const CACHE_NAME = 'formatura-homenagens-v5';
 
 const ARQUIVOS_APP_SHELL = [
   './index.html',
@@ -10,6 +10,8 @@ const ARQUIVOS_APP_SHELL = [
   './supabase.js',
   './form.js',
   './mural.js',
+  './efeitos.js',
+  './fundo.js',
   './galeria.js',
   './manifest-publico.json',
   './icon-192.png',
@@ -18,8 +20,11 @@ const ARQUIVOS_APP_SHELL = [
 
 self.addEventListener('install', (evento) => {
   self.skipWaiting();
+  // Um arquivo ausente não impede o cache dos demais (addAll seria tudo-ou-nada).
   evento.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ARQUIVOS_APP_SHELL).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ARQUIVOS_APP_SHELL.map((arquivo) => cache.add(arquivo)))
+    )
   );
 });
 
@@ -37,8 +42,7 @@ self.addEventListener('activate', (evento) => {
   self.clients.claim();
 });
 
-// network-first para .js/.html/.css (sempre busca a versão nova primeiro;
-// antes o CSS era cache-first e correções de estilo nunca chegavam),
+// network-first para .js/.html/.css (sempre busca a versão nova primeiro),
 // cache-first para o resto (imagens, ícones, áudio).
 self.addEventListener('fetch', (evento) => {
   if (evento.request.method !== 'GET') return;
@@ -72,8 +76,8 @@ self.addEventListener('fetch', (evento) => {
 });
 
 // ---------------------------------------------------------------
-// Web Push: alerta de nova dedicatória (enviado pela Edge Function
-// "notificar-dedicatoria"), mesmo com o app/aba fechados.
+// Web Push: alerta de nova homenagem (Edge Function "notificar-dedicatoria"),
+// mesmo com o app/aba fechados.
 // ---------------------------------------------------------------
 self.addEventListener('push', (evento) => {
   let dados = {};
@@ -95,8 +99,7 @@ self.addEventListener('push', (evento) => {
 
   evento.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
-      // Se o painel já está aberto e visível, o toast interno avisa;
-      // evita notificação do sistema duplicada.
+      // Painel já aberto e visível: o toast interno avisa; evita duplicar.
       const painelVisivel = janelas.some(
         (j) => j.visibilityState === 'visible' && j.url.includes('admin.html')
       );
