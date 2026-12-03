@@ -1,23 +1,43 @@
 // form.js
-// Lógica do formulário de captação de dedicatórias.
+// Lógica do formulário de captação de homenagens.
 
 import { supabase, BUCKET_MIDIAS } from './supabase.js';
+import { animarContador, digitarFrase, confete, compartilhar } from './efeitos.js?v=1';
 
 const form = document.getElementById('form-dedicatoria');
 const editor = document.getElementById('mensagem');
 const statusEl = document.getElementById('form-status');
 const btnEnviar = document.getElementById('btn-enviar');
 const inputMidia = document.getElementById('midia');
+const dropzone = document.getElementById('dropzone');
 const midiaPreview = document.getElementById('midia-preview');
 const btnAudio = document.getElementById('btn-audio');
 const musica = document.getElementById('musica-tema');
+const contadorCharsEl = document.getElementById('contador-chars');
+
+const modal = document.getElementById('modal-obrigado');
+const modalAviso = document.getElementById('modal-aviso');
 
 const TAGS_PERMITIDAS = ['b', 'i', 'u', 'strong', 'em', 'br', 'p', 'div'];
+const LIMITE_MENSAGEM = 20000;
+const LIMITE_ARQUIVO = 10 * 1024 * 1024; // 10 MB (mesmo limite do bucket)
+const TIPOS_ACEITOS = /^(image\/(jpeg|png|webp|gif|heic)|audio\/(mpeg|mp4|x-m4a|wav|ogg|webm|aac))$/;
 
+// Enter no editor cria <p> (em vez de <div>)
 document.execCommand('defaultParagraphSeparator', false, 'p');
 
 // ---------------------------------------------------------------
-// Prova social: quantas homenagens já foram publicadas (aprovadas).
+// Frase digitada do topo
+// ---------------------------------------------------------------
+digitarFrase(document.getElementById('frase-digitada'), [
+  'Parabéns pela dedicação e pelo sucesso.',
+  'Sua mensagem faz parte dessa conquista.',
+  'Cada homenagem é um incentivo.',
+  'Uma conquista que merece reconhecimento.',
+]);
+
+// ---------------------------------------------------------------
+// Contador: total de homenagens recebidas (RPC SECURITY DEFINER).
 // Atualiza ao abrir, ao voltar para a aba e a cada 30 s.
 // ---------------------------------------------------------------
 async function carregarContador() {
@@ -25,18 +45,15 @@ async function carregarContador() {
   const labelEl = document.getElementById('hero-stats-label');
   if (!contadorEl || !labelEl) return;
 
-  const { count, error } = await supabase
-    .from('dedicatorias')
-    .select('*', { count: 'exact', head: true })
-    .eq('aprovado', true);
-
+  const { data, error } = await supabase.rpc('total_homenagens');
   if (error) {
     console.error(error);
     return;
   }
 
-  contadorEl.textContent = count ?? 0;
-  labelEl.textContent = count === 1
+  const total = Number(data) || 0;
+  animarContador(contadorEl, total);
+  labelEl.textContent = total === 1
     ? 'pessoa já deixou uma homenagem'
     : 'pessoas já deixaram uma homenagem';
 }
@@ -48,7 +65,41 @@ document.addEventListener('visibilitychange', () => {
 setInterval(carregarContador, 30000);
 
 // ---------------------------------------------------------------
-// Toolbar simples de formatação
+// Erros por campo (borda vermelha + texto)
+// ---------------------------------------------------------------
+function campoPorNome(nome) {
+  return document.querySelector(`.campo[data-campo="${nome}"]`);
+}
+
+function marcarErro(nome, texto) {
+  const campo = campoPorNome(nome);
+  if (!campo) return;
+  campo.classList.add('invalido');
+  const el = campo.querySelector('.campo-erro');
+  if (el) el.textContent = texto;
+}
+
+function limparErro(nome) {
+  const campo = campoPorNome(nome);
+  if (!campo) return;
+  campo.classList.remove('invalido');
+  const el = campo.querySelector('.campo-erro');
+  if (el) el.textContent = '';
+}
+
+function limparTodosErros() {
+  document.querySelectorAll('.campo.invalido').forEach((c) => {
+    c.classList.remove('invalido');
+    const el = c.querySelector('.campo-erro');
+    if (el) el.textContent = '';
+  });
+}
+
+document.getElementById('nome').addEventListener('input', () => limparErro('nome'));
+document.getElementById('relacao-outro').addEventListener('input', () => limparErro('relacao-outro'));
+
+// ---------------------------------------------------------------
+// Editor: toolbar, colar como texto puro, contador de caracteres
 // ---------------------------------------------------------------
 document.querySelectorAll('.editor-toolbar button').forEach((botao) => {
   botao.addEventListener('click', () => {
@@ -57,39 +108,134 @@ document.querySelectorAll('.editor-toolbar button').forEach((botao) => {
   });
 });
 
-// ---------------------------------------------------------------
-// Campo "Outros" (relação com o homenageado)
-// ---------------------------------------------------------------
-const selectRelacao = document.getElementById('relacao');
-const campoRelacaoOutro = document.getElementById('campo-relacao-outro');
-const inputRelacaoOutro = document.getElementById('relacao-outro');
+// Colar sempre como texto puro: evita trazer estilos e HTML de outros sites.
+editor.addEventListener('paste', (evento) => {
+  evento.preventDefault();
+  const texto = (evento.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, texto);
+});
 
-function atualizarCampoOutro() {
-  const mostrarOutro = selectRelacao.value === 'Outros';
-  campoRelacaoOutro.hidden = !mostrarOutro;
-  inputRelacaoOutro.required = mostrarOutro;
-  if (!mostrarOutro) inputRelacaoOutro.value = '';
+function atualizarContadorChars() {
+  const total = editor.textContent.length;
+  contadorCharsEl.textContent = `${total.toLocaleString('pt-BR')} / ${LIMITE_MENSAGEM.toLocaleString('pt-BR')}`;
+  contadorCharsEl.classList.toggle('perto', total > LIMITE_MENSAGEM * 0.9 && total <= LIMITE_MENSAGEM);
+  contadorCharsEl.classList.toggle('excedeu', total > LIMITE_MENSAGEM);
 }
 
-selectRelacao.addEventListener('change', atualizarCampoOutro);
-
-function obterRelacaoFinal() {
-  if (selectRelacao.value === 'Outros') {
-    return inputRelacaoOutro.value.trim();
-  }
-  return selectRelacao.value;
-}
-
-// ---------------------------------------------------------------
-// Preview do arquivo selecionado
-// ---------------------------------------------------------------
-inputMidia.addEventListener('change', () => {
-  const arquivo = inputMidia.files[0];
-  midiaPreview.textContent = arquivo ? `Selecionado: ${arquivo.name}` : '';
+editor.addEventListener('input', () => {
+  atualizarContadorChars();
+  limparErro('mensagem');
 });
 
 // ---------------------------------------------------------------
-// Música tema
+// Relação (chips) + campo "Qual?" quando "Outros"
+// ---------------------------------------------------------------
+const campoRelacaoOutro = document.getElementById('campo-relacao-outro');
+const inputRelacaoOutro = document.getElementById('relacao-outro');
+
+function relacaoSelecionada() {
+  const marcado = form.querySelector('input[name="relacao"]:checked');
+  return marcado ? marcado.value : '';
+}
+
+function atualizarCampoOutro() {
+  const mostrarOutro = relacaoSelecionada() === 'Outros';
+  campoRelacaoOutro.hidden = !mostrarOutro;
+  inputRelacaoOutro.required = mostrarOutro;
+  if (!mostrarOutro) {
+    inputRelacaoOutro.value = '';
+    limparErro('relacao-outro');
+  }
+}
+
+form.querySelectorAll('input[name="relacao"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    limparErro('relacao');
+    atualizarCampoOutro();
+    if (relacaoSelecionada() === 'Outros') inputRelacaoOutro.focus();
+  });
+});
+
+function obterRelacaoFinal() {
+  const escolhida = relacaoSelecionada();
+  return escolhida === 'Outros' ? inputRelacaoOutro.value.trim() : escolhida;
+}
+
+// ---------------------------------------------------------------
+// Mídia: validação, pré-visualização e arrastar e soltar
+// ---------------------------------------------------------------
+let urlPreview = null;
+
+function limparPreview() {
+  if (urlPreview) URL.revokeObjectURL(urlPreview);
+  urlPreview = null;
+  midiaPreview.textContent = '';
+}
+
+function formatarTamanho(bytes) {
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function validarArquivo(arquivo) {
+  if (!arquivo) return '';
+  if (!TIPOS_ACEITOS.test(arquivo.type)) return 'Formato não aceito. Envie uma foto (JPG, PNG, WebP) ou um áudio (MP3, M4A, WAV).';
+  if (arquivo.size > LIMITE_ARQUIVO) return `O arquivo tem ${formatarTamanho(arquivo.size)}. O limite é 10 MB.`;
+  return '';
+}
+
+function mostrarPreview() {
+  limparPreview();
+  limparErro('midia');
+  const arquivo = inputMidia.files[0];
+  if (!arquivo) return;
+
+  const erro = validarArquivo(arquivo);
+  if (erro) {
+    marcarErro('midia', erro);
+    inputMidia.value = '';
+    return;
+  }
+
+  const info = document.createElement('span');
+  info.textContent = `${arquivo.name} · ${formatarTamanho(arquivo.size)}`;
+
+  if (arquivo.type.startsWith('image/') && arquivo.type !== 'image/heic') {
+    urlPreview = URL.createObjectURL(arquivo);
+    const img = document.createElement('img');
+    img.src = urlPreview;
+    img.alt = 'Pré-visualização da foto selecionada';
+    midiaPreview.appendChild(img);
+  }
+  midiaPreview.appendChild(info);
+}
+
+inputMidia.addEventListener('change', mostrarPreview);
+
+['dragenter', 'dragover'].forEach((tipo) => {
+  dropzone.addEventListener(tipo, (e) => {
+    e.preventDefault();
+    dropzone.classList.add('arrastando');
+  });
+});
+
+['dragleave', 'drop'].forEach((tipo) => {
+  dropzone.addEventListener(tipo, (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('arrastando');
+  });
+});
+
+dropzone.addEventListener('drop', (e) => {
+  const arquivos = e.dataTransfer && e.dataTransfer.files;
+  if (!arquivos || !arquivos.length) return;
+  const transferencia = new DataTransfer();
+  transferencia.items.add(arquivos[0]);
+  inputMidia.files = transferencia.files;
+  mostrarPreview();
+});
+
+// ---------------------------------------------------------------
+// Música tema (só toca após clique, regra de autoplay)
 // ---------------------------------------------------------------
 btnAudio.addEventListener('click', () => {
   if (musica.paused) {
@@ -116,7 +262,8 @@ function detectarTipoMidia(arquivo) {
 }
 
 async function enviarMidiaParaStorage(arquivo) {
-  const extensao = arquivo.name.split('.').pop();
+  const partes = arquivo.name.split('.');
+  const extensao = (partes.length > 1 ? partes.pop() : 'bin').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'bin';
   const nomeArquivo = `${crypto.randomUUID()}.${extensao}`;
 
   const { error: erroUpload } = await supabase
@@ -130,23 +277,76 @@ async function enviarMidiaParaStorage(arquivo) {
   return data.publicUrl;
 }
 
+// ---------------------------------------------------------------
+// Modal "Muito obrigado" + convidar alguém
+// ---------------------------------------------------------------
+function abrirModal() {
+  modalAviso.textContent = '';
+  if (typeof modal.showModal === 'function') {
+    modal.showModal();
+    confete(modal);
+  }
+}
+
+document.getElementById('btn-fechar-modal').addEventListener('click', () => modal.close());
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+
+document.getElementById('btn-convidar').addEventListener('click', async () => {
+  const url = new URL('index.html', window.location.href).href;
+  const resultado = await compartilhar({
+    titulo: 'Ajude a celebrar essa formatura',
+    texto: 'Deixe sua mensagem de parabéns e reconhecimento para celebrar essa conquista! 🎓',
+    url,
+  });
+  if (resultado === 'copiado') modalAviso.textContent = 'Link copiado! Agora é só enviar.';
+  else if (resultado === 'erro') modalAviso.textContent = 'Não foi possível compartilhar. Copie o endereço da página.';
+});
+
+// ---------------------------------------------------------------
+// Envio
+// ---------------------------------------------------------------
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   mostrarStatus('', '');
+  limparTodosErros();
 
   const nome = DOMPurify.sanitize(document.getElementById('nome').value.trim(), { ALLOWED_TAGS: [] });
   const relacao = DOMPurify.sanitize(obterRelacaoFinal(), { ALLOWED_TAGS: [] });
   const mensagemTexto = editor.textContent.trim();
 
+  // Sanitização rigorosa: só a whitelist de tags, nenhum atributo.
   const mensagemHtml = DOMPurify.sanitize(editor.innerHTML, {
     ALLOWED_TAGS: TAGS_PERMITIDAS,
     ALLOWED_ATTR: [],
   });
 
   const arquivo = inputMidia.files[0];
+  let primeiroInvalido = null;
+  const falhar = (campo, texto, elemento) => {
+    marcarErro(campo, texto);
+    if (!primeiroInvalido) primeiroInvalido = elemento;
+  };
 
-  if (!nome || !relacao || !mensagemTexto) {
-    mostrarStatus('Preencha nome, relação e mensagem.', 'erro');
+  if (!nome) falhar('nome', 'Informe seu nome.', document.getElementById('nome'));
+
+  if (!relacaoSelecionada()) {
+    falhar('relacao', 'Escolha sua relação com o homenageado.', form.querySelector('input[name="relacao"]'));
+  } else if (!relacao) {
+    falhar('relacao-outro', 'Informe qual é a relação.', inputRelacaoOutro);
+  }
+
+  if (!mensagemTexto) {
+    falhar('mensagem', 'Escreva sua mensagem.', editor);
+  } else if (mensagemHtml.length > LIMITE_MENSAGEM) {
+    falhar('mensagem', 'A mensagem está muito longa. Reduza o texto.', editor);
+  }
+
+  const erroArquivo = validarArquivo(arquivo);
+  if (erroArquivo) falhar('midia', erroArquivo, dropzone);
+
+  if (primeiroInvalido) {
+    mostrarStatus('Revise os campos destacados.', 'erro');
+    primeiroInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
@@ -157,9 +357,7 @@ form.addEventListener('submit', async (evento) => {
     let midiaUrl = null;
     const midiaTipo = detectarTipoMidia(arquivo);
 
-    if (arquivo) {
-      midiaUrl = await enviarMidiaParaStorage(arquivo);
-    }
+    if (arquivo) midiaUrl = await enviarMidiaParaStorage(arquivo);
 
     const { error } = await supabase.from('dedicatorias').insert({
       nome,
@@ -171,17 +369,17 @@ form.addEventListener('submit', async (evento) => {
 
     if (error) throw error;
 
-    mostrarStatus(
-      'Homenagem enviada! Ela aparecerá no mural assim que for aprovada. Obrigado por participar.',
-      'sucesso'
-    );
+    mostrarStatus('', '');
     form.reset();
     editor.innerHTML = '';
-    midiaPreview.textContent = '';
-    atualizarCampoOutro(); // form.reset() não dispara "change": esconde o campo "Qual?"
+    limparPreview();
+    atualizarCampoOutro(); // form.reset() não dispara "change"
+    atualizarContadorChars();
+    carregarContador();
+    abrirModal();
   } catch (erro) {
     console.error(erro);
-    mostrarStatus('Não foi possível enviar. Tente novamente.', 'erro');
+    mostrarStatus('Não foi possível enviar. Verifique a conexão e tente novamente.', 'erro');
   } finally {
     btnEnviar.disabled = false;
   }

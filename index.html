@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ajude a Celebrar Minha Formatura</title>
-<meta name="description" content="Deixe uma mensagem, foto ou vídeo de carinho para celebrar essa formatura.">
+<meta name="description" content="Deixe uma mensagem, foto ou áudio de parabéns e reconhecimento para celebrar essa formatura.">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ajude a Celebrar Minha Formatura">
-<meta property="og:description" content="Deixe sua mensagem de carinho para celebrar essa conquista! 🎓">
+<meta property="og:description" content="Deixe sua mensagem de parabéns e celebre essa conquista! 🎓">
 <meta property="og:url" content="https://lakes-ro.github.io/Formatura/">
 <meta property="og:image" content="https://lakes-ro.github.io/Formatura/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,16 +16,15 @@
 <link rel="manifest" href="manifest-publico.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="theme-color" content="#0a1224">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
-  <!-- Música tema de fundo. Navegadores bloqueiam autoplay com som;
-       por isso existe o botão flutuante para o visitante ativar. -->
+  <!-- Música tema. Navegadores bloqueiam autoplay com som; por isso o botão flutuante. -->
   <audio id="musica-tema" src="tema.mp3" loop preload="auto"></audio>
   <button id="btn-audio" class="btn-audio" type="button" aria-label="Ativar música tema">🔇</button>
 
@@ -46,10 +45,11 @@
 
     <p class="hero-eyebrow">Formatura 2026</p>
     <h1 class="hero-titulo">Ajude a Celebrar Essa Conquista</h1>
+    <p class="hero-frase" aria-live="off"><span id="frase-digitada">Parabéns pela dedicação e pelo sucesso.</span><span class="cursor-digitando" aria-hidden="true"></span></p>
     <p class="hero-texto">
       Depois de anos de dedicação, chegou a hora de comemorar. Deixe uma
-      mensagem, uma foto ou um vídeo especial — sua homenagem vira parte
-      da história dessa formatura.
+      mensagem, uma foto ou um áudio — sua homenagem vira parte da história
+      dessa formatura.
     </p>
 
     <div class="hero-stats">
@@ -58,30 +58,48 @@
     </div>
   </section>
 
+  <!-- Faixa de palavras (o segundo grupo repete o primeiro para o loop contínuo) -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-trilho">
+      <div class="ticker-grupo">
+        <span>Formatura</span><span>Sucesso</span><span>Conquista</span><span>Parabéns</span>
+        <span>Dedicação</span><span>Reconhecimento</span><span>Incentivo</span><span>Futuro</span>
+        <span>Contabilidade</span><span>Turma 2026</span>
+      </div>
+      <div class="ticker-grupo">
+        <span>Formatura</span><span>Sucesso</span><span>Conquista</span><span>Parabéns</span>
+        <span>Dedicação</span><span>Reconhecimento</span><span>Incentivo</span><span>Futuro</span>
+        <span>Contabilidade</span><span>Turma 2026</span>
+      </div>
+    </div>
+  </div>
+
   <main class="container">
     <form id="form-dedicatoria" class="card-form" novalidate action="javascript:void(0);">
 
-      <div class="campo">
+      <div class="campo" data-campo="nome">
         <label for="nome">Seu nome</label>
-        <input type="text" id="nome" name="nome" required maxlength="120" placeholder="Digite seu nome">
+        <input type="text" id="nome" name="nome" required maxlength="120" placeholder="Digite seu nome" autocomplete="name">
+        <p class="campo-erro" role="alert"></p>
       </div>
 
-      <div class="campo">
-        <label for="relacao">Relação com o homenageado</label>
-        <select id="relacao" name="relacao" required>
-          <option value="" disabled selected>Selecione...</option>
-          <option value="Parentes">Parentes</option>
-          <option value="Amigos">Amigos</option>
-          <option value="Outros">Outros</option>
-        </select>
+      <div class="campo" data-campo="relacao">
+        <span class="rotulo" id="rotulo-relacao">Relação com o homenageado</span>
+        <div class="chips" role="radiogroup" aria-labelledby="rotulo-relacao">
+          <label class="chip"><input type="radio" name="relacao" value="Parentes"><span>Parentes</span></label>
+          <label class="chip"><input type="radio" name="relacao" value="Amigos"><span>Amigos</span></label>
+          <label class="chip"><input type="radio" name="relacao" value="Outros"><span>Outros</span></label>
+        </div>
+        <p class="campo-erro" role="alert"></p>
       </div>
 
-      <div class="campo" id="campo-relacao-outro" hidden>
+      <div class="campo" id="campo-relacao-outro" data-campo="relacao-outro" hidden>
         <label for="relacao-outro">Qual?</label>
         <input type="text" id="relacao-outro" name="relacao-outro" maxlength="60" placeholder="Digite a relação">
+        <p class="campo-erro" role="alert"></p>
       </div>
 
-      <div class="campo">
+      <div class="campo" data-campo="mensagem">
         <label for="mensagem">Sua mensagem</label>
         <div class="editor-toolbar" role="toolbar" aria-label="Formatação de texto">
           <button type="button" data-cmd="bold" aria-label="Negrito"><b>B</b></button>
@@ -94,12 +112,20 @@
              role="textbox"
              aria-multiline="true"
              data-placeholder="Escreva sua mensagem..."></div>
+        <p id="contador-chars" class="contador-chars">0 / 20.000</p>
+        <p class="campo-erro" role="alert"></p>
       </div>
 
-      <div class="campo">
-        <label for="midia">Foto ou áudio (opcional)</label>
-        <input type="file" id="midia" name="midia" accept="image/*,audio/*">
-        <span id="midia-preview" class="midia-preview"></span>
+      <div class="campo" data-campo="midia">
+        <span class="rotulo">Foto ou áudio (opcional)</span>
+        <label class="dropzone" id="dropzone" for="midia">
+          <span class="dropzone-icone" aria-hidden="true">📎</span>
+          <span class="dropzone-titulo">Toque para escolher ou arraste o arquivo aqui</span>
+          <span class="dropzone-dica">Foto ou áudio, até 10 MB</span>
+        </label>
+        <input type="file" id="midia" name="midia" class="sr-only" accept="image/*,audio/*">
+        <div id="midia-preview" class="midia-preview"></div>
+        <p class="campo-erro" role="alert"></p>
       </div>
 
       <button type="submit" id="btn-enviar" class="btn-neon">Enviar Homenagem</button>
@@ -110,13 +136,26 @@
   </main>
 
   <footer class="rodape-mural">
-    <p>Feito com carinho para essa formatura 🎓</p>
+    <p>Feito para celebrar essa formatura 🎓</p>
   </footer>
+
+  <!-- Modal de agradecimento (aberto após o envio) -->
+  <dialog id="modal-obrigado" class="modal-obrigado" aria-labelledby="modal-titulo">
+    <p class="modal-icone" aria-hidden="true">🎓</p>
+    <h2 id="modal-titulo">Muito obrigado!</h2>
+    <p>Sua homenagem foi enviada e aparecerá no mural assim que for aprovada. Obrigado por fazer parte dessa conquista.</p>
+    <div class="modal-acoes">
+      <button type="button" id="btn-convidar" class="btn-neon">Convidar alguém</button>
+      <a href="mural.html" class="link-mural link-mural-centro" style="margin-top:4px">Ver o mural</a>
+      <button type="button" id="btn-fechar-modal" class="btn-secundario">Fechar</button>
+    </div>
+    <p id="modal-aviso" class="modal-aviso" role="status" aria-live="polite"></p>
+  </dialog>
 
   <!-- DOMPurify: sanitização do HTML digitado no editor rico, evita XSS -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
-
-  <script type="module" src="form.js?v=4"></script>
+  <script src="fundo.js?v=2" defer></script>
+  <script type="module" src="form.js?v=7"></script>
 
   <script>
     if ('serviceWorker' in navigator) {

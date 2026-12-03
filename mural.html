@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mural de Homenagens · Formatura</title>
-<meta name="description" content="Deixe uma mensagem, foto ou vídeo de carinho para celebrar essa formatura. Faça parte desse mural especial.">
+<meta name="description" content="Mensagens de parabéns e reconhecimento para celebrar essa formatura. Faça parte desse mural.">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mural de Homenagens · Formatura">
-<meta property="og:description" content="Deixe sua mensagem de carinho para celebrar essa conquista! 🎓">
+<meta property="og:description" content="Deixe sua mensagem de parabéns e celebre essa conquista! 🎓">
 <meta property="og:url" content="https://lakes-ro.github.io/Formatura/mural.html">
 <meta property="og:image" content="https://lakes-ro.github.io/Formatura/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,11 +16,11 @@
 <link rel="manifest" href="manifest-publico.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="theme-color" content="#0a1224">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -41,10 +41,11 @@
 
     <p class="hero-eyebrow">Formatura 2026</p>
     <h1 class="hero-titulo">Vou me formar!</h1>
+    <p class="hero-frase" aria-live="off"><span id="frase-digitada">Uma conquista que merece reconhecimento.</span><span class="cursor-digitando" aria-hidden="true"></span></p>
     <p class="hero-texto">
       Depois de anos de dedicação, chegou a hora de comemorar essa conquista.
-      Deixe uma mensagem, uma foto ou um vídeo especial — cada homenagem
-      vira parte desse mural, pra sempre.
+      Deixe uma mensagem, uma foto ou um áudio especial — cada homenagem
+      vira parte desse mural, para sempre.
     </p>
 
     <div class="hero-stats">
@@ -55,8 +56,23 @@
     <a href="index.html" class="btn-neon hero-cta">Deixar minha homenagem</a>
   </section>
 
-  <!-- JORNADA: contexto emocional antes das mensagens. Hero (quem) → Jornada
-       (de onde veio, quem esteve junto) → Mural (o carinho de quem participou). -->
+  <!-- Faixa de palavras -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-trilho">
+      <div class="ticker-grupo">
+        <span>Formatura</span><span>Sucesso</span><span>Conquista</span><span>Parabéns</span>
+        <span>Dedicação</span><span>Reconhecimento</span><span>Incentivo</span><span>Futuro</span>
+        <span>Contabilidade</span><span>Turma 2026</span>
+      </div>
+      <div class="ticker-grupo">
+        <span>Formatura</span><span>Sucesso</span><span>Conquista</span><span>Parabéns</span>
+        <span>Dedicação</span><span>Reconhecimento</span><span>Incentivo</span><span>Futuro</span>
+        <span>Contabilidade</span><span>Turma 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- JORNADA: Hero (quem) → Jornada (quem esteve junto) → Mural (o reconhecimento de quem participou) -->
   <section class="jornada" id="jornada" aria-labelledby="jornada-titulo">
     <div class="divisor-ornamento" aria-hidden="true"><span>✦</span></div>
 
@@ -124,7 +140,7 @@
 
   <main class="mural-corpo">
     <p class="mural-eyebrow">Mural</p>
-    <h2 class="mural-titulo">Mensagens de Carinho</h2>
+    <h2 class="mural-titulo">Mensagens de Reconhecimento</h2>
 
     <p id="mural-vazio" class="texto-vazio" hidden>Nenhuma homenagem publicada ainda. Seja o primeiro a deixar uma!</p>
 
@@ -132,7 +148,7 @@
   </main>
 
   <footer class="rodape-mural">
-    <p>Feito com carinho para essa formatura 🎓</p>
+    <p>Feito para celebrar essa formatura 🎓</p>
     <a href="index.html">Deixar minha homenagem →</a>
   </footer>
 
@@ -143,9 +159,10 @@
     <p id="lightbox-legenda" class="lightbox-legenda"></p>
   </dialog>
 
+  <script src="fundo.js?v=2" defer></script>
   <script src="galeria.js?v=1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
-  <script type="module" src="mural.js?v=4"></script>
+  <script type="module" src="mural.js?v=6"></script>
 
   <script>
     if ('serviceWorker' in navigator) {

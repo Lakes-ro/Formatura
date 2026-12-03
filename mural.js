@@ -1,9 +1,10 @@
 // mural.js
-// Página pública que mostra somente as dedicatórias aprovadas.
+// Página pública que mostra somente as homenagens aprovadas.
 // RLS no Supabase já garante isso (anon só enxerga aprovado = true),
 // mas o filtro aqui também deixa a intenção explícita.
 
 import { supabase } from './supabase.js';
+import { animarContador, digitarFrase, revelarAoRolar } from './efeitos.js?v=1';
 
 const TAGS_PERMITIDAS = ['b', 'i', 'u', 'strong', 'em', 'br', 'p', 'div'];
 
@@ -14,12 +15,22 @@ const contadorLabelEl = document.getElementById('hero-stats-label');
 
 const TEXTO_VAZIO_PADRAO = vazioEl.textContent;
 
+digitarFrase(document.getElementById('frase-digitada'), [
+  'Uma conquista que merece reconhecimento.',
+  'Parabéns pela dedicação e pelo sucesso.',
+  'Cada mensagem é um incentivo.',
+  'Obrigado a quem caminhou junto.',
+]);
+
+revelarAoRolar('.mural-corpo .mural-eyebrow, .mural-corpo .mural-titulo');
+
 function escaparHtml(texto) {
   const div = document.createElement('div');
   div.textContent = texto ?? '';
   return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Só aceitamos mídia do bucket do próprio projeto.
 const PREFIXO_MIDIA = 'https://zqaozrockgktjuumokox.supabase.co/storage/v1/object/public/midias/';
 function urlMidiaSegura(url) {
   if (typeof url !== 'string' || !url.startsWith(PREFIXO_MIDIA)) return '';
@@ -48,7 +59,7 @@ function criarCard(item, indice = 0) {
   const card = document.createElement('article');
   card.className = 'card-dedicatoria';
   card.dataset.id = item.id;
-  card.style.setProperty('--i', indice);
+  card.style.setProperty('--i', Math.min(indice, 12));
   card.innerHTML = `
     <span class="aspas" aria-hidden="true">&#10078;</span>
     <div class="mensagem">${mensagemSegura}</div>
@@ -65,15 +76,21 @@ function atualizarEstadoVazio() {
   vazioEl.hidden = gridEl.children.length > 0;
 }
 
-function atualizarContador(total) {
-  contadorEl.textContent = total;
-  contadorLabelEl.textContent = total === 1
-    ? 'homenagem recebida até agora'
-    : 'homenagens recebidas até agora';
+function textoContador(total) {
+  return total === 1 ? 'homenagem recebida até agora' : 'homenagens recebidas até agora';
 }
 
-// Assinatura do último conteúdo renderizado: só reconstrói o grid quando
-// algo realmente mudou (evita reiniciar as animações a cada atualização).
+// Contador do topo = TOTAL recebido (RPC SECURITY DEFINER), não a quantidade de cards.
+// Se a RPC falhar, usa a quantidade de aprovadas como alternativa.
+async function atualizarContador(fallback) {
+  const { data, error } = await supabase.rpc('total_homenagens');
+  const total = error ? fallback : Number(data) || 0;
+  if (error) console.error(error);
+  animarContador(contadorEl, total);
+  contadorLabelEl.textContent = textoContador(total);
+}
+
+// Só reconstrói o grid quando algo realmente mudou (evita reiniciar animações).
 let assinaturaAtual = null;
 let carregando = false;
 
@@ -98,7 +115,6 @@ async function carregarMural() {
     }
 
     vazioEl.textContent = TEXTO_VAZIO_PADRAO;
-    atualizarContador(data.length);
 
     const assinatura = data
       .map((i) => [i.id, i.nome, i.relacao, i.mensagem, i.midia_url].join('\u0001'))
@@ -110,6 +126,7 @@ async function carregarMural() {
       data.forEach((item, indice) => gridEl.appendChild(criarCard(item, indice)));
     }
     atualizarEstadoVazio();
+    await atualizarContador(data.length);
   } finally {
     carregando = false;
   }
