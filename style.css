@@ -823,6 +823,8 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
 
 /* Todas as fotos com o mesmo tamanho: 2 colunas no computador, 1 no celular */
 .jornada-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+/* Foto ímpar sozinha na última linha: centralizada, com o mesmo tamanho das outras */
+.jornada-grid .foto-card:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 11px); justify-self: center; }
 
 .foto-card {
   position: relative;
@@ -879,6 +881,7 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
   .card-form { padding: 30px 22px; }
   .hero-foto { width: 160px; height: 160px; }
   .jornada-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .jornada-grid .foto-card:last-child:nth-child(odd) { width: 100%; }
   .lightbox-fechar { top: -42px; }
 }
 
