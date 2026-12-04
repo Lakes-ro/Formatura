@@ -11,7 +11,7 @@ const btnEnviar = document.getElementById('btn-enviar');
 const inputMidia = document.getElementById('midia');
 const dropzone = document.getElementById('dropzone');
 const midiaPreview = document.getElementById('midia-preview');
-const btnAudio = document.getElementById('btn-audio');
+const btnAudio = document.getElementById('btn-audio'); // botão removido do HTML; o código abaixo só age se ele existir
 const musica = document.getElementById('musica-tema');
 const contadorCharsEl = document.getElementById('contador-chars');
 
@@ -30,10 +30,10 @@ document.execCommand('defaultParagraphSeparator', false, 'p');
 // Frase digitada do topo
 // ---------------------------------------------------------------
 digitarFrase(document.getElementById('frase-digitada'), [
-  'Parabéns pela dedicação e pelo sucesso.',
   'Sua mensagem faz parte dessa conquista.',
   'Cada homenagem é um incentivo.',
-  'Uma conquista que merece reconhecimento.',
+  'Uma conquista construída com dedicação.',
+  'Obrigado por fazer parte dessa trajetória.',
 ]);
 
 // ---------------------------------------------------------------
@@ -237,17 +237,19 @@ dropzone.addEventListener('drop', (e) => {
 // ---------------------------------------------------------------
 // Música tema (só toca após clique, regra de autoplay)
 // ---------------------------------------------------------------
-btnAudio.addEventListener('click', () => {
-  if (musica.paused) {
-    musica
-      .play()
-      .then(() => { btnAudio.textContent = '🔊'; })
-      .catch(() => { mostrarStatus('Não foi possível iniciar a música.', 'erro'); });
-  } else {
-    musica.pause();
-    btnAudio.textContent = '🔇';
-  }
-});
+if (btnAudio && musica) {
+  btnAudio.addEventListener('click', () => {
+    if (musica.paused) {
+      musica
+        .play()
+        .then(() => { btnAudio.textContent = '🔊'; })
+        .catch(() => { /* sem aviso na tela */ });
+    } else {
+      musica.pause();
+      btnAudio.textContent = '🔇';
+    }
+  });
+}
 
 function mostrarStatus(mensagem, tipo) {
   statusEl.textContent = mensagem;

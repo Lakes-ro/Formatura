@@ -20,13 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
-  <!-- Música tema. Navegadores bloqueiam autoplay com som; por isso o botão flutuante. -->
-  <audio id="musica-tema" src="tema.mp3" loop preload="auto"></audio>
-  <button id="btn-audio" class="btn-audio" type="button" aria-label="Ativar música tema">🔇</button>
+  <!-- Música tema: o elemento e o código continuam no projeto, mas o botão flutuante foi removido. -->
+  <audio id="musica-tema" src="tema.mp3" loop preload="none"></audio>
 
   <nav class="nav-site">
     <a href="index.html" class="nav-logo">Formatura<span>.</span></a>
@@ -45,7 +44,7 @@
 
     <p class="hero-eyebrow">Formatura 2026</p>
     <h1 class="hero-titulo">Ajude a Celebrar Essa Conquista</h1>
-    <p class="hero-frase" aria-live="off"><span id="frase-digitada">Parabéns pela dedicação e pelo sucesso.</span><span class="cursor-digitando" aria-hidden="true"></span></p>
+    <p class="hero-frase" aria-live="off"><span id="frase-digitada">Sua mensagem faz parte dessa conquista.</span><span class="cursor-digitando" aria-hidden="true"></span></p>
     <p class="hero-texto">
       Depois de anos de dedicação, chegou a hora de comemorar. Deixe uma
       mensagem, uma foto ou um áudio — sua homenagem vira parte da história
@@ -137,6 +136,7 @@
 
   <footer class="rodape-mural">
     <p>Feito para celebrar essa formatura 🎓</p>
+    <p class="rodape-credito">Desenvolvido por <a href="https://roger-gama.vercel.app/" target="_blank" rel="noopener">Gama</a></p>
   </footer>
 
   <!-- Modal de agradecimento (aberto após o envio) -->
@@ -155,7 +155,7 @@
   <!-- DOMPurify: sanitização do HTML digitado no editor rico, evita XSS -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <script src="fundo.js?v=2" defer></script>
-  <script type="module" src="form.js?v=7"></script>
+  <script type="module" src="form.js?v=8"></script>
 
   <script>
     if ('serviceWorker' in navigator) {

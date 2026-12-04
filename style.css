@@ -107,7 +107,7 @@ body::after {
 }
 
 .btn-audio:hover { border-color: var(--neon); transform: scale(1.06); }
-.btn-pausa { bottom: 76px; font-size: 0.95rem; }
+.btn-pausa { bottom: 20px; font-size: 0.95rem; }
 
 /* Modo pausa: congela todas as animações CSS */
 html.pausado *, html.pausado *::before, html.pausado *::after {
@@ -440,8 +440,8 @@ a.btn-neon { text-decoration: none; display: inline-block; text-align: center; }
 }
 
 .hero-foto {
-  width: 148px;
-  height: 148px;
+  width: 176px;
+  height: 176px;
   border-radius: 50%;
   margin-bottom: 28px;
   position: relative;
@@ -661,6 +661,10 @@ a.btn-neon { text-decoration: none; display: inline-block; text-align: center; }
 .rodape-mural a { color: var(--neon-alt); text-decoration: none; font-weight: 600; }
 .rodape-mural a:hover { text-decoration: underline; }
 
+/* Crédito do desenvolvedor no rodapé */
+.rodape-mural .rodape-credito { margin: 18px 0 0; font-size: 0.8rem; color: var(--texto-secundario); }
+.rodape-mural .rodape-credito a { text-decoration: underline; text-underline-offset: 3px; }
+
 .texto-vazio { color: var(--texto-secundario); text-align: center; padding: 40px 0; }
 
 /* ---------- Modal "Muito obrigado" ---------- */
@@ -817,8 +821,8 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
 .jornada-titulo { margin-bottom: 14px; }
 .jornada-texto { max-width: 460px; margin: 0 auto 34px; color: var(--texto-secundario); font-size: 0.98rem; line-height: 1.65; }
 
-.jornada-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; }
-.jornada-grid .foto-card { grid-column: span 2; }
+/* Todas as fotos com o mesmo tamanho: 2 colunas no computador, 1 no celular */
+.jornada-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 
 .foto-card {
   position: relative;
@@ -832,19 +836,10 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
 }
 
 .foto-card:hover { transform: translateY(-3px); border-color: rgba(201, 162, 39, 0.55); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55); }
-.jornada-grid .foto-card--destaque { grid-column: 1 / -1; }
-.jornada-grid .foto-card:not(.foto-card--destaque) .foto-legenda { padding: 34px 14px 12px; }
-.jornada-grid .foto-card:not(.foto-card--destaque) .foto-legenda-texto { font-size: 0.88rem; }
-.jornada-grid .foto-card:not(.foto-card--destaque) .foto-legenda-tag { font-size: 0.62rem; letter-spacing: 1.5px; }
 
-@media (max-width: 900px) {
-  .jornada-grid .foto-card:not(.foto-card--destaque) { grid-column: span 3; }
-  .jornada-grid .foto-card:not(.foto-card--destaque):last-child { grid-column: 1 / -1; }
-}
-
-.foto-abrir { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 3px; overflow: hidden; cursor: zoom-in; position: relative; }
+.foto-abrir { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: none; border-radius: 3px; overflow: hidden; cursor: zoom-in; position: relative; }
 .foto-abrir:focus-visible { outline: 2px solid var(--neon-alt); outline-offset: 3px; }
-.foto-abrir img { display: block; width: 100%; height: auto; transition: transform .7s ease, filter .4s; filter: saturate(1.04) contrast(1.02); }
+.foto-abrir img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease, filter .4s; filter: saturate(1.04) contrast(1.02); }
 .foto-card:hover .foto-abrir img { transform: scale(1.035); }
 
 .foto-legenda {
@@ -852,7 +847,7 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
   left: 8px;
   right: 8px;
   bottom: 8px;
-  padding: 44px 20px 16px;
+  padding: 34px 14px 12px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -862,8 +857,8 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
   pointer-events: none;
 }
 
-.foto-legenda-tag { font-size: 0.68rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--neon-alt); }
-.foto-legenda-texto { font-family: var(--fonte-titulo); font-style: italic; font-size: 1rem; color: var(--texto-primario); }
+.foto-legenda-tag { font-size: 0.64rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--neon-alt); }
+.foto-legenda-texto { font-family: var(--fonte-titulo); font-style: italic; font-size: 0.92rem; color: var(--texto-primario); }
 
 /* Entrada suave ao rolar (classe aplicada por galeria.js / efeitos.js) */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
@@ -882,10 +877,8 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
   .grid-dedicatorias { columns: 1; }
   .hero-titulo { font-size: 2.1rem; }
   .card-form { padding: 30px 22px; }
-  .jornada-grid { grid-template-columns: 1fr; gap: 18px; }
-  .jornada-grid .foto-card, .jornada-grid .foto-card:last-child { grid-column: 1 / -1; }
-  .foto-legenda { padding: 36px 14px 12px; }
-  .foto-legenda-texto { font-size: 0.92rem; }
+  .hero-foto { width: 160px; height: 160px; }
+  .jornada-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .lightbox-fechar { top: -42px; }
 }
 

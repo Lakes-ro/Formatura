@@ -16,10 +16,10 @@ const contadorLabelEl = document.getElementById('hero-stats-label');
 const TEXTO_VAZIO_PADRAO = vazioEl.textContent;
 
 digitarFrase(document.getElementById('frase-digitada'), [
-  'Uma conquista que merece reconhecimento.',
-  'Parabéns pela dedicação e pelo sucesso.',
+  'Uma conquista construída com dedicação.',
   'Cada mensagem é um incentivo.',
   'Obrigado a quem caminhou junto.',
+  'Uma etapa concluída, outras começam.',
 ]);
 
 revelarAoRolar('.mural-corpo .mural-eyebrow, .mural-corpo .mural-titulo');
