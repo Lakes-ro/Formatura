@@ -305,6 +305,70 @@ document.getElementById('btn-convidar').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------
+// Dados técnicos do aparelho (nenhum deles pede permissão ao visitante).
+// São enviados junto com a homenagem e só o administrador consegue vê-los.
+// ---------------------------------------------------------------
+async function coletarDadosCliente(arquivo) {
+  try {
+    const n = navigator;
+    const d = {};
+    const guardar = (chave, valor) => {
+      if (valor !== undefined && valor !== null && valor !== '') d[chave] = valor;
+    };
+
+    guardar('idioma', n.language);
+    guardar('idiomas', (n.languages || []).join(','));
+    guardar('fuso', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    guardar('fuso_offset_min', -new Date().getTimezoneOffset());
+    guardar('hora_local', new Date().toLocaleString('pt-BR'));
+    guardar('tela', `${screen.width}x${screen.height}`);
+    guardar('janela', `${window.innerWidth}x${window.innerHeight}`);
+    guardar('dpr', window.devicePixelRatio);
+    guardar('cores', screen.colorDepth);
+    guardar('plataforma', n.platform);
+    guardar('nucleos', n.hardwareConcurrency);
+    guardar('memoria_gb', n.deviceMemory);
+    guardar('toques', n.maxTouchPoints);
+
+    const con = n.connection;
+    if (con) {
+      guardar('conexao', [con.effectiveType, con.type].filter(Boolean).join('/'));
+      guardar('conexao_mbps', con.downlink);
+      guardar('economia_dados', !!con.saveData);
+    }
+
+    guardar('tema', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+    guardar('modo_app', window.matchMedia('(display-mode: standalone)').matches || n.standalone === true);
+    guardar('referrer', document.referrer);
+    guardar('pagina', window.location.href);
+
+    if (n.userAgentData) {
+      guardar('ua_mobile', n.userAgentData.mobile);
+      guardar('ua_marcas', (n.userAgentData.brands || []).map((b) => `${b.brand} ${b.version}`).join(', '));
+      try {
+        const alta = await Promise.race([
+          n.userAgentData.getHighEntropyValues(['model', 'platformVersion', 'architecture']),
+          new Promise((_, rejeitar) => setTimeout(rejeitar, 800)),
+        ]);
+        guardar('ua_plataforma', alta.platform || n.userAgentData.platform);
+        guardar('ua_modelo', alta.model);
+        guardar('ua_versao_plataforma', alta.platformVersion);
+        guardar('ua_arquitetura', alta.architecture);
+      } catch (e) { /* navegador não informou: segue sem */ }
+    }
+
+    if (arquivo) {
+      guardar('arquivo_nome', arquivo.name);
+      guardar('arquivo_tipo', arquivo.type);
+      guardar('arquivo_bytes', arquivo.size);
+    }
+    return d;
+  } catch (e) {
+    return {};
+  }
+}
+
+// ---------------------------------------------------------------
 // Envio
 // ---------------------------------------------------------------
 form.addEventListener('submit', async (evento) => {
@@ -361,13 +425,28 @@ form.addEventListener('submit', async (evento) => {
 
     if (arquivo) midiaUrl = await enviarMidiaParaStorage(arquivo);
 
-    const { error } = await supabase.from('dedicatorias').insert({
-      nome,
-      relacao,
-      mensagem: mensagemHtml,
-      midia_url: midiaUrl,
-      midia_tipo: midiaTipo,
+    const cliente = await coletarDadosCliente(arquivo);
+
+    // Envio completo: homenagem + detalhes técnicos (função enviar_homenagem).
+    let { error } = await supabase.rpc('enviar_homenagem', {
+      p_nome: nome,
+      p_relacao: relacao,
+      p_mensagem: mensagemHtml,
+      p_midia_url: midiaUrl,
+      p_midia_tipo: midiaTipo,
+      p_cliente: cliente,
     });
+
+    // Se o SQL novo ainda não foi aplicado no Supabase, usa o envio simples de antes.
+    if (error && (error.code === 'PGRST202' || error.code === '42883' || /find the function|schema cache/i.test(error.message || ''))) {
+      ({ error } = await supabase.from('dedicatorias').insert({
+        nome,
+        relacao,
+        mensagem: mensagemHtml,
+        midia_url: midiaUrl,
+        midia_tipo: midiaTipo,
+      }));
+    }
 
     if (error) throw error;
 

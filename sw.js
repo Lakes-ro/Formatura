@@ -1,7 +1,7 @@
 // sw.js
 // Service Worker do projeto "Formatura — Homenagens".
 // Nome de cache específico para nunca colidir com outros projetos na mesma origem.
-const CACHE_NAME = 'formatura-homenagens-v5';
+const CACHE_NAME = 'formatura-homenagens-v6';
 
 const ARQUIVOS_APP_SHELL = [
   './index.html',
@@ -94,8 +94,13 @@ self.addEventListener('push', (evento) => {
     badge: './icon-192.png',
     tag: dados.tag || 'nova-dedicatoria', // mesma tag = substitui, não duplica
     renotify: true,
+    silent: false,                         // pede som (o volume/canal é do aparelho)
+    vibrate: [250, 120, 250, 120, 500],    // vibração longa e marcante
+    requireInteraction: true,              // no computador, fica até ser dispensada
+    timestamp: Date.now(),
     data: { url: dados.url || 'admin.html' },
   };
+  if (dados.image) opcoes.image = dados.image; // prévia da foto (Android/Chrome)
 
   evento.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {

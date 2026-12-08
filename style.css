@@ -804,6 +804,18 @@ a.btn-voltar { display: inline-flex; align-items: center; text-decoration: none;
 .item-ip { opacity: 0.7; cursor: help; }
 .item-acoes { display: flex; gap: 8px; }
 
+/* Detalhes do envio (painel) */
+.item-detalhes { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 14px; background: rgba(255, 255, 255, 0.02); font-size: 0.82rem; }
+.item-detalhes summary { cursor: pointer; color: var(--neon-alt); font-weight: 600; }
+.detalhes-grade { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0 2px; }
+.detalhes-grade dt { color: var(--texto-secundario); }
+.detalhes-grade dd { margin: 0; color: var(--texto-primario); overflow-wrap: anywhere; }
+.detalhes-grade dt.detalhes-secao { grid-column: 1 / -1; margin-top: 8px; font-size: 0.68rem; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--neon); }
+.detalhes-grade dt.detalhes-secao:first-child { margin-top: 0; }
+
+/* Aviso de privacidade do formulário */
+.aviso-privacidade { margin: 0; font-size: 0.75rem; line-height: 1.5; text-align: center; color: var(--texto-secundario); }
+
 .area-toasts { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
 .toast { background: var(--bg-elevado); border: 1px solid var(--neon); color: var(--texto-primario); padding: 12px 18px; border-radius: 10px; font-size: 0.85rem; box-shadow: 0 0 20px rgba(201, 162, 39, 0.25); animation: entrada-toast .2s ease-out; }
 @keyframes entrada-toast { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
